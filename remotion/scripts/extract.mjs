@@ -9,10 +9,17 @@ import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const kit = join(here, "..", "..");
-const board = join(kit, "brands", "northgate-home", "content", "storyboards",
-                   "spring-tuneup", "beat-01", "reel.md");
 
-const raw = readFileSync(board, "utf-8");
+// Accepts a storyboard path override so the pipeline can render ANY authored beat, not
+// just the one it shipped hardcoded to. `npm run prepare-data -- <path>` or
+// STORYBOARD=<path> both work; the default preserves the original behavior.
+const override = process.argv[2] || process.env.STORYBOARD;
+const board = override
+  ? join(kit, override)
+  : join(kit, "brands", "northgate-home", "content", "storyboards",
+         "spring-tuneup", "beat-01", "reel.md");
+
+const raw = readFileSync(board, "utf-8").replace(/\r\n/g, "\n");
 
 // front matter -> the machine-readable half
 const fm = {};
