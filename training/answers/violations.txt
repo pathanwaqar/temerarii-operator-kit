@@ -1,0 +1,31 @@
+10 days.Mon.social[2] dangerous
+10 days.Thu.social[2] don't wait
+10 days.Sat.email_body cheapest
+
+Note on the negation case (days.Mon.social[2]):
+
+The full sentence is: "Our technicians are not busier in spring because spring is
+dangerous. They are less busy, which is the point." This uses the word "dangerous" only
+to negate it — the copy is explicitly arguing AGAINST fear-selling, which is the opposite
+of what the northgate-home voice rule (no fear/pressure selling) is trying to prevent.
+
+I would still flag it as a technical hit (the word list matched, and the list is
+matching words, not intent) but I would NOT treat it as a real voice violation that blocks
+publish. My reasoning:
+
+- A banned-word list is a cheap, fast, brand-agnostic check. It has no way to parse
+  negation, sarcasm, or quoting — it is pattern matching, not comprehension. Expecting it
+  to understand "dangerous" is being used to dismiss danger is asking it to do a job it
+  was never built for.
+- Silently widening the word list with regex tricks to handle negation ("not X", "isn't
+  X") is a trap: it will misfire on other brands/copy in the opposite direction and turn
+  a simple, auditable list into a fragile heuristic nobody trusts.
+- The correct fix is a human-in-the-loop override at the gate level, not a smarter list:
+  the gate should still report the hit (so it's visible and logged, not silently
+  swallowed), but allow an explicit "reviewed - not a violation, see note" annotation
+  next to the flagged line in the registry, tied to a person's sign-off. That keeps the
+  gate honest (it never lies and says PASS on a real violation) while not blocking
+  legitimate copy that quotes the banned word to argue against it.
+- What I would NOT do: hardcode an exception for "dangerous" or for this specific
+  sentence. That fixes one instance and teaches the gate nothing about the next
+  negation case with a different banned word.
